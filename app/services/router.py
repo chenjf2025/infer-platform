@@ -10,44 +10,48 @@ async def select_best_provider(model_name: str, strategy: str = "cost") -> Provi
     """
     根据策略选择最优provider。
     strategy: cost / latency / mixed
+    必须筛选有有效 api_key 的 provider。
     """
     async with AsyncSessionLocal() as db:
+        base_filters = [
+            Model.name == model_name,
+            Model.enabled == True,
+            Provider.status == "active",
+            Provider.is_shadow == False,
+            Provider.api_key != None,
+            Provider.api_key != "",
+        ]
+
         if strategy == "cost":
-            order = Provider.base_cost.asc()
+            stmt = (
+                select(Provider)
+                .join(Model, Provider.id == Model.provider_id)
+                .where(*base_filters)
+                .order_by(Provider.base_cost.asc())
+                .limit(1)
+            )
         elif strategy == "latency":
-            order = Provider.avg_latency_ms.asc()
+            stmt = (
+                select(Provider)
+                .join(Model, Provider.id == Model.provider_id)
+                .where(*base_filters)
+                .order_by(Provider.avg_latency_ms.asc())
+                .limit(1)
+            )
         else:
             # mixed: 权重综合评分
             stmt = (
                 select(Provider)
                 .join(Model, Provider.id == Model.provider_id)
-                .where(
-                    Model.name == model_name,
-                    Model.enabled == True,
-                    Provider.status == "active",
-                    Provider.is_shadow == False,
-                )
+                .where(*base_filters)
             )
             result = await db.execute(stmt)
             providers = result.scalars().all()
             if not providers:
                 return None
-            # 取综合评分最低的
             scored = [(p, p.base_cost * 0.4 + p.avg_latency_ms * 0.6) for p in providers]
             return min(scored, key=lambda x: x[1])[0]
 
-        stmt = (
-            select(Provider)
-            .join(Model, Provider.id == Model.provider_id)
-            .where(
-                Model.name == model_name,
-                Model.enabled == True,
-                Provider.status == "active",
-                Provider.is_shadow == False,
-            )
-            .order_by(order)
-            .limit(1)
-        )
         result = await db.execute(stmt)
         return result.scalar_one_or_none()
 
@@ -55,7 +59,7 @@ async def select_best_provider(model_name: str, strategy: str = "cost") -> Provi
 async def call_provider(provider: Provider, model_name: str, messages: list,
                         stream: bool = False, **kwargs) -> dict:
     """调用provider的OpenAI兼容API"""
-    headers = {"Authorization": f"Bearer {provider.api_key or ''}", "Content-Type": "application/json"}
+    headers = {"Authorization": f"Bearer {provider.api_key}", "Content-Type": "application/json"}
     payload = {"model": model_name, "messages": messages, "stream": stream}
     for k, v in kwargs.items():
         if v is not None:
