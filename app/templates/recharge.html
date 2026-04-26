@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>充值 - AI算力平台</title>
+  <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body onload="loadRecharge()">
+<div class="app-shell">
+  <div class="sidebar">
+    <div class="sidebar-logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+      AI算力平台
+    </div>
+    <div class="sidebar-nav">
+      <div class="nav-section">主菜单</div>
+      <div class="nav-item" data-page="dashboard" onclick="location.href='/dashboard.html'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>控制台</div>
+      <div class="nav-item" data-page="apikey" onclick="location.href='/apikeys.html'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>API Keys</div>
+      <div class="nav-item" data-page="test" onclick="location.href='/test.html'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>接口测试</div>
+      <div class="nav-item" data-page="logs" onclick="location.href='/logs.html'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>调用记录</div>
+      <div class="nav-item active" data-page="recharge" onclick="location.href='/recharge.html'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>充值</div>
+      <div class="nav-section">账户</div>
+      <div class="nav-item" onclick="logout()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>退出登录</div>
+    </div>
+    <div class="sidebar-user">
+      <div class="avatar" id="sidebar-user-avatar">U</div>
+      <div><div class="name" id="sidebar-user-name">—</div><div class="email" id="sidebar-user-email">—</div></div>
+    </div>
+  </div>
+
+  <div class="main-area">
+    <div class="topbar">
+      <div class="topbar-title">充值中心</div>
+    </div>
+    <div class="content" style="max-width:600px">
+
+      <div class="card" style="margin-bottom:20px">
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <div>
+            <div style="font-size:12px;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:0.05em">账户余额</div>
+            <div id="recharge-balance" style="font-size:28px;font-weight:800;color:var(--success);margin-top:4px">¥0.0000</div>
+          </div>
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="1.5"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+        </div>
+      </div>
+
+      <form id="recharge-form">
+        <div class="card">
+          <div class="section-title" style="margin-top:0">选择充值金额</div>
+          <div class="recharge-amounts">
+            <div class="amount-btn" data-amount="10">
+              <div class="amount">¥10</div>
+            </div>
+            <div class="amount-btn" data-amount="50">
+              <div class="amount">¥50</div>
+              <div class="gift">无赠送</div>
+            </div>
+            <div class="amount-btn" data-amount="100">
+              <div class="amount">¥100</div>
+              <div class="gift">+5%</div>
+            </div>
+            <div class="amount-btn" data-amount="200">
+              <div class="amount">¥200</div>
+              <div class="gift">+8%</div>
+            </div>
+            <div class="amount-btn" data-amount="500">
+              <div class="amount">¥500</div>
+              <div class="gift">+12%</div>
+            </div>
+            <div class="amount-btn" data-amount="1000">
+              <div class="amount">¥1000</div>
+              <div class="gift">+20%</div>
+            </div>
+          </div>
+
+          <div class="section-title">支付方式</div>
+          <div class="pay-methods">
+            <div class="pay-method selected" data-method="mock">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+                <circle cx="12" cy="12" r="10" fill="#07c160"/>
+                <path d="M9 12l2 2 4-4" stroke="white" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+              <div>
+                <div class="pay-method-name">演示支付</div>
+                <div style="font-size:11px;color:var(--text-muted)">模拟充值，随时可用</div>
+              </div>
+            </div>
+            <div class="pay-method" data-method="wechat" style="opacity:0.5">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="#07c160"><path d="M8.5 11a1.5 1.5 0 100-3 1.5 1.5 0 000 3zm5 0a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/><path d="M12 2C6.48 2 2 6.03 2 11c0 2.76 1.36 5.22 3.5 6.83V21l3.12-1.72C9.5 19.7 10.71 20 12 20s2.5-.3 3.38-.88L17 21l1.5-3.17C21.64 16.22 23 13.76 23 11c0-4.97-4.48-9-11-9z"/></svg>
+              <div><div class="pay-method-name">微信支付</div><div style="font-size:11px;color:var(--text-muted)">暂不可用</div></div>
+            </div>
+            <div class="pay-method" data-method="alipay" style="opacity:0.5">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="#1677ff"><path d="M12 2C6.48 2 2 6.03 2 11c0 2.76 1.36 5.22 3.5 6.83V21l3.12-1.72C9.5 19.7 10.71 20 12 20s2.5-.3 3.38-.88L17 21l1.5-3.17C21.64 16.22 23 13.76 23 11c0-4.97-4.48-9-11-9z"/></svg>
+              <div><div class="pay-method-name">支付宝</div><div style="font-size:11px;color:var(--text-muted)">暂不可用</div></div>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-success btn-block" style="padding:14px;font-size:16px">
+            立即充值
+          </button>
+          <p style="text-align:center;font-size:12px;color:var(--text-muted);margin-top:12px">
+            演示模式：点击「立即充值」即可秒充到账，无需真实支付
+          </p>
+        </div>
+      </form>
+
+    </div>
+  </div>
+</div>
+<script src="/static/js/app.js"></script>
+</body>
+</html>

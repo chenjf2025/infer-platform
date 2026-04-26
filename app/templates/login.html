@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>登录 - AI算力平台</title>
+  <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body>
+  <div class="auth-page">
+    <div class="auth-card">
+      <div class="auth-logo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#4f46e5" stroke-width="2" width="48" height="48">
+          <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+        </svg>
+        <h1>AI算力平台</h1>
+        <p>智能聚合 · 高性价比 · 按量计费</p>
+      </div>
+
+      <div class="auth-tabs">
+        <div class="auth-tab active" data-tab="login">登录</div>
+        <div class="auth-tab" data-tab="register">注册</div>
+      </div>
+
+      <div id="login-msg" class="msg"></div>
+
+      <form id="form-login" class="auth-form">
+        <div class="form-group">
+          <label>邮箱</label>
+          <input type="email" id="login-email" placeholder="your@email.com" required>
+        </div>
+        <div class="form-group">
+          <label>密码</label>
+          <input type="password" id="login-password" placeholder="••••••••" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">登录</button>
+      </form>
+
+      <div id="register-msg" class="msg" style="margin-top:16px"></div>
+
+      <form id="form-register" class="auth-form" style="display:none">
+        <div class="form-group">
+          <label>姓名</label>
+          <input type="text" id="reg-name" placeholder="你的名字" required>
+        </div>
+        <div class="form-group">
+          <label>邮箱</label>
+          <input type="email" id="reg-email" placeholder="your@email.com" required>
+        </div>
+        <div class="form-group">
+          <label>密码</label>
+          <input type="password" id="reg-password" placeholder="至少6位" minlength="6" required>
+          <span class="hint">至少6位，建议包含字母和数字</span>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">注册</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="/static/js/app.js"></script>
+  <script>setupAuthPage();</script>
+</body>
+</html>

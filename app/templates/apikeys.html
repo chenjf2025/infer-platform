@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>API Keys - AI算力平台</title>
+  <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body onload="loadApiKeys()">
+<div class="app-shell">
+  <div class="sidebar">
+    <div class="sidebar-logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+      AI算力平台
+    </div>
+    <div class="sidebar-nav">
+      <div class="nav-section">主菜单</div>
+      <div class="nav-item" data-page="dashboard" onclick="location.href='/dashboard.html'">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>控制台
+      </div>
+      <div class="nav-item active" data-page="apikey" onclick="location.href='/apikeys.html'">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>API Keys
+      </div>
+      <div class="nav-item" data-page="test" onclick="location.href='/test.html'">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>接口测试
+      </div>
+      <div class="nav-item" data-page="logs" onclick="location.href='/logs.html'">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>调用记录
+      </div>
+      <div class="nav-item" data-page="recharge" onclick="location.href='/recharge.html'">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>充值
+      </div>
+      <div class="nav-section">账户</div>
+      <div class="nav-item" onclick="logout()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>退出登录
+      </div>
+    </div>
+    <div class="sidebar-user">
+      <div class="avatar" id="sidebar-user-avatar">U</div>
+      <div><div class="name" id="sidebar-user-name">—</div><div class="email" id="sidebar-user-email">—</div></div>
+    </div>
+  </div>
+
+  <div class="main-area">
+    <div class="topbar">
+      <div class="topbar-title">API Keys</div>
+      <div class="topbar-actions">
+        <button class="btn btn-primary btn-sm" onclick="document.getElementById('create-key-form').scrollIntoView({behavior:'smooth'})">
+          + 新建 Key
+        </button>
+      </div>
+    </div>
+    <div class="content">
+
+      <div class="page-section">
+        <div class="section-title">我的 API Keys</div>
+        <div class="card" style="padding:0;overflow:hidden">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>名称</th><th>状态</th><th>已用 Token</th><th>最后使用</th><th>操作</th></tr>
+              </thead>
+              <tbody id="api-keys-tbody"><tr><td colspan="5" class="empty-state"><p>加载中...</p></td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="page-section">
+        <div class="section-title">创建新 Key</div>
+        <div class="card">
+          <form id="create-key-form">
+            <div style="display:flex;gap:12px;max-width:500px">
+              <input type="text" id="key-name" placeholder="给 Key 起个名字，如：我的应用" style="flex:1;padding:9px 14px;border:1px solid var(--border);border-radius:8px;font-size:14px;outline:none" required>
+              <button type="submit" class="btn btn-primary">创建 Key</button>
+            </div>
+          </form>
+          <p style="margin-top:12px;font-size:12px;color:var(--text-muted)">
+            Key 创建后会<strong>只显示一次</strong>，请妥善保存。API 调用时在 Header 中传入 <code>X-API-Key: your-key</code>
+          </p>
+        </div>
+      </div>
+
+      <div class="page-section">
+        <div class="section-title">使用示例</div>
+        <div class="card">
+          <p style="font-size:13px;color:var(--text-muted);margin-bottom:12px">使用 <code>cURL</code> 调用示例：</p>
+          <pre style="background:#1e1b4b;color:#e0e7ff;padding:16px;border-radius:8px;font-size:12px;overflow-x:auto;white-space:pre-wrap;line-height:1.8">curl -X POST https://api.example.com/v1/chat/completions \
+  -H "Content-Type: application/json" \
+  -H "X-API-Key: sk-inf-xxxxxxxxxxxx" \
+  -d '{
+    "model": "deepseek-chat",
+    "messages": [{"role": "user", "content": "Hello!"}]
+  }'</pre>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Show Key Modal -->
+<div class="modal-overlay" id="show-key-modal">
+  <div class="modal">
+    <div class="modal-header">✅ API Key 已创建</div>
+    <p style="font-size:13px;color:var(--text-muted);margin-bottom:16px">
+      请立即复制保存，<strong style="color:var(--danger)">关闭后将无法再次查看完整 Key</strong>
+    </p>
+    <div class="api-key-box">
+      <div class="api-key-value" id="show-key-value">—</div>
+      <button class="copy-btn" id="copy-key-btn">复制</button>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-primary btn-block" id="show-key-modal-close">我已保存</button>
+    </div>
+  </div>
+</div>
+
+<script src="/static/js/app.js"></script>
+</body>
+</html>

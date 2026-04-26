@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>控制台 - AI算力平台</title>
+  <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body onload="loadDashboard()">
+<div class="app-shell">
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="sidebar-logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+      </svg>
+      AI算力平台
+    </div>
+    <div class="sidebar-nav">
+      <div class="nav-section">主菜单</div>
+      <div class="nav-item active" data-page="dashboard" onclick="location.href='/dashboard.html'">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        控制台
+      </div>
+      <div class="nav-item" data-page="apikey" onclick="location.href='/apikeys.html'">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+        API Keys
+      </div>
+      <div class="nav-item" data-page="test" onclick="location.href='/test.html'">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+        接口测试
+      </div>
+      <div class="nav-item" data-page="logs" onclick="location.href='/logs.html'">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        调用记录
+      </div>
+      <div class="nav-item" data-page="recharge" onclick="location.href='/recharge.html'">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+        充值
+      </div>
+      <div class="nav-section">账户</div>
+      <div class="nav-item" onclick="logout()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        退出登录
+      </div>
+    </div>
+    <div class="sidebar-user">
+      <div class="avatar" id="sidebar-user-avatar">U</div>
+      <div>
+        <div class="name" id="sidebar-user-name">—</div>
+        <div class="email" id="sidebar-user-email">—</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main -->
+  <div class="main-area">
+    <div class="topbar">
+      <div class="topbar-title">控制台概览</div>
+    </div>
+    <div class="content">
+      <!-- Stats -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">账户余额</div>
+          <div class="stat-value" style="color: var(--success)" id="stat-balance">¥0.0000</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">累计调用</div>
+          <div class="stat-value" id="stat-calls">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">输入 Token</div>
+          <div class="stat-value" id="stat-input">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">输出 Token</div>
+          <div class="stat-value" id="stat-output">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">累计消费</div>
+          <div class="stat-value" id="stat-cost">¥0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">可用模型</div>
+          <div class="stat-value" id="models-count">—</div>
+        </div>
+      </div>
+
+      <!-- Quick actions -->
+      <div class="page-section">
+        <div class="section-title">快捷操作</div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <button class="btn btn-primary" onclick="location.href='/apikeys.html'">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+            创建 API Key
+          </button>
+          <button class="btn btn-outline" onclick="location.href='/test.html'">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+            测试接口
+          </button>
+          <button class="btn btn-success" onclick="location.href='/recharge.html'">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+            充值余额
+          </button>
+        </div>
+      </div>
+
+      <!-- Usage table -->
+      <div class="page-section">
+        <div class="section-title">最近调用记录</div>
+        <div class="card" style="padding:0;overflow:hidden">
+          <div style="padding:16px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
+            <span style="font-size:13px;color:var(--text-muted)">最近10条</span>
+            <button class="btn btn-sm btn-outline" onclick="location.href='/logs.html'">查看全部</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Request ID</th><th>模型</th><th>输入Token</th><th>输出Token</th><th>费用</th><th>状态</th><th>时间</th>
+                </tr>
+              </thead>
+              <tbody id="recent-logs-tbody">
+                <tr><td colspan="7" class="empty-state"><p>暂无数据</p></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="/static/js/app.js"></script>
+</body>
+</html>
